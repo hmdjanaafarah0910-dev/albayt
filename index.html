@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>البيت المعمور | ورقلة</title>
+<style>
+*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
+body{margin:0;background:#f4f4f4;color:#222;padding-bottom:78px}
+header{background:#222;color:#fff;padding:16px;position:sticky;top:0;z-index:5}
+.logo{font-size:24px;font-weight:bold;color:#f5b301}
+.sub{font-size:13px;color:#ddd;margin-top:3px}
+.offer{background:linear-gradient(135deg,#f5b301,#ff8a00);margin:14px;padding:18px;border-radius:16px;color:#222}
+.offer b{font-size:24px}
+.badge{background:#c00;color:#fff;padding:3px 9px;border-radius:20px;font-weight:bold}
+.search{margin:0 14px 12px}
+.search input,.form input,.form select,.form textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:12px;font-size:16px;background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 12px}
+.chip{white-space:nowrap;border:1px solid #bbb;background:#fff;padding:8px 14px;border-radius:25px;cursor:pointer}
+.chip.on{background:#222;color:#f5b301;border-color:#222}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px #0002}
+.card img{width:100%;height:115px;object-fit:cover}
+.body{padding:11px}
+.name{font-weight:bold;font-size:16px}
+.small{font-size:13px;color:#666;margin:5px 0;line-height:1.6}
+.stars{color:#f5a301}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.green{background:#16a34a}.red{background:#dc2626}.grey{background:#888}
+.btns{display:flex;gap:6px;margin-top:9px}
+.btn{flex:1;text-align:center;text-decoration:none;border:0;padding:10px 4px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:14px}
+.gold{background:#f5b301;color:#222}.dark{background:#222;color:#fff}.wa{background:#22c55e;color:#fff}
+.btn:disabled{background:#ccc;color:#666}
+.big{margin:14px;width:calc(100% - 28px);padding:15px;font-size:17px}
+section{display:none}section.active{display:block}
+h2{margin:16px 14px 8px}
+nav{position:fixed;bottom:0;right:0;left:0;background:#222;display:flex;z-index:9}
+nav button{flex:1;background:none;border:0;color:#fff;padding:12px 2px;font-size:15px;cursor:pointer}
+nav button.on{color:#f5b301;font-weight:bold}
+.modal{display:none;position:fixed;inset:0;background:#000a;z-index:20;padding:18px;overflow:auto}
+.box{background:#fff;border-radius:18px;padding:18px;max-width:520px;margin:25px auto}
+.form{display:grid;gap:10px}
+.close{float:left;background:#eee;border:0;border-radius:50%;width:34px;height:34px;font-size:18px}
+.price{color:#d97706;font-weight:bold;font-size:18px}
+.old{text-decoration:line-through;color:#888}
+.empty{grid-column:1/-1;text-align:center;background:#fff;padding:25px;border-radius:16px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🏠 البيت المعمور</div>
+<div class="sub">محلات ومهنيين وعروض في ورقلة</div>
+</header>
+
+<div class="offer">
+<span class="badge">-30%</span>
+<div><b>عرض اليوم</b></div>
+<div>تخفيضات على الصباغة ومواد الديكور</div>
+</div>
+
+<div class="search">
+<input id="q" placeholder="ابحث عن محل، منتج، حرفي..." oninput="renderAll()">
+</div>
+
+<section id="shops" class="active">
+<h2>المحلات</h2>
+<div class="chips" id="shopChips"></div>
+<div class="grid" id="shopGrid"></div>
+<button class="btn gold big" onclick="openForm('shop')">+ سجل محلك</button>
+</section>
+
+<section id="pros">
+<h2>المهنيين</h2>
+<div class="chips" id="proChips"></div>
+<div class="grid" id="proGrid"></div>
+<button class="btn gold big" onclick="openForm('pro')">+ سجل كمهني</button>
+</section>
+
+<section id="offers">
+<h2>العروض</h2>
+<div class="grid" id="offerGrid"></div>
+</section>
+
+<section id="clients">
+<h2>تسجيل الزبائن</h2>
+<div class="box" style="margin:14px">
+<div class="form" id="clientForm"></div>
+</div>
+</section>
+
+<nav>
+<button class="on" onclick="show('shops',this)">🏪<br>المحلات</button>
+<button onclick="show('pros',this)">👷<br>المهنيين</button>
+<button onclick="show('offers',this)">🏷️<br>العروض</button>
+<button onclick="show('clients',this)">👤<br>الزبائن</button>
+</nav>
+
+<div class="modal" id="modal">
+<div class="box">
+<button class="close" onclick="modal.style.display='none'">×</button>
+<h3 id="formTitle"></h3>
+<div class="form" id="modalForm"></div>
+</div>
+</div>
+
+<script>
+const WA="213662416975";
+const img={
+shop:"https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600",
+paint:"https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=600",
+tile:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600",
+food:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600",
+pro:"https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600",
+plumb:"https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=600"
+};
+const shops=[
+{name:"البيت المعمور",cat:"الديكور المنزلي",commune:"ورقلة",hood:"وسط المدينة",stars:"4.9",open:true,phone:"0662416975",pic:img.paint},
+{name:"مواد البناء ورقلة",cat:"مواد البناء",commune:"ورقلة",hood:"بني ثور",stars:"4.7",open:true,phone:"0662416975",pic:img.shop},
+{name:"سيراميك الجنوب",cat:"السيراميك",commune:"حاسي مسعود",hood:"وسط المدينة",stars:"4.8",open:false,phone:"0662416975",pic:img.tile},
+{name:"مأكولات تقليدية",cat:"المأكولات",commune:"ورقلة",hood:"المخادمة",stars:"4.6",open:true,phone:"0662416975",pic:img.food}
+];
+const pros=[
+{name:"فارس",trade:"صباغة",stars:"4.9",jobs:120,price:"ابتداء من 500 دج",status:"free",pic:img.paint},
+{name:"عبد الحميد",trade:"ترصيص صحي",stars:"4.8",jobs:95,price:"ابتداء من 1000 دج",status:"busy",pic:img.plumb},
+{name:"أحمد",trade:"ديكور وأسقف معلقة",stars:"5.0",jobs:140,price:"ابتداء من 1500 دج",status:"free",pic:img.pro},
+{name:"يوسف",trade:"سيراميك",stars:"4.7",jobs:80,price:"ابتداء من 1200 دج",status:"off",pic:img.tile}
+];
+const offers=[
+{name:"صباغة داخلية",shop:"البيت المعمور",old:"6000 دج",price:"4200 دج",off:"-30%",days:"باقي 3 أيام",pic:img.paint},
+{name:"سيراميك أرضيات",shop:"سيراميك الجنوب",old:"2500 دج",price:"1900 دج",off:"-24%",days:"باقي 5 أيام",pic:img.tile}
+];
+let shopCat="الكل",proCat="الكل";
+const shopCats=["الكل","مواد البناء","بلاط أرضيات وجدران","الديكور المنزلي","المأكولات","أجهزة كهرومنزلية","الموبل","السيراميك","الأفراح"];
+const proCats=["الكل","المتفرغون الآن فقط","بناء","صباغة","أسقف معلقة","سيراميك","خرسانة","أحواض سباحة","ترصيص صحي","النقل","كهرباء","تركيب مكيفات"];
+
+function chips(id,cats,fn,current){
+document.getElementById(id).innerHTML=cats.map(c=>
+`<button class="chip ${c==current?'on':''}" onclick="${fn}('${c}')">${c}</button>`).join("");
+}
+function setShop(c){shopCat=c;renderAll()}
+function setPro(c){proCat=c;renderAll()}
+function match(x){return x.toLowerCase().includes(q.value.trim().toLowerCase())}
+function empty(){return `<div class="empty">لا توجد نتائج<br><br><a class="btn wa" href="https://wa.me/${WA}">اسألنا في واتساب</a></div>`}
+
+function renderAll(){
+chips("shopChips",shopCats,"setShop",shopCat);
+chips("proChips",proCats,"setPro",proCat);
+
+let s=shops.filter(x=>(shopCat=="الكل"||x.cat==shopCat)&&match(x.name+" "+x.cat+" "+x.commune));
+shopGrid.innerHTML=s.length?s.map(x=>`
+<div class="card"><img src="${x.pic}"><div class="body">
+<div class="name">${x.name}</div>
+<div class="small">${x.cat}<br><span class="stars">★ ${x.stars}</span><br>${x.commune} - ${x.hood}<br>
+<span class="dot ${x.open?'green':'red'}"></span> ${x.open?'مفتوح':'مغلق'}</div>
+<div class="btns">
+<a class="btn dark" href="tel:${x.phone}">اتصال</a>
+<a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent('سلام، نسقسي على محل '+x.name)}">واتساب</a>
+<a class="btn gold" href="https://maps.google.com/?q=${encodeURIComponent(x.name+' '+x.commune)}">الخريطة</a>
+</div></div></div>`).join(""):empty();
+
+let p=pros.filter(x=>{
+let ok=proCat=="الكل"||x.trade.includes(proCat)||(proCat=="المتفرغون الآن فقط"&&x.status=="free");
+return ok&&match(x.name+" "+x.trade);
+}).sort((a,b)=>(a.status=="off")-(b.status=="off"));
+proGrid.innerHTML=p.length?p.map(x=>{
+let st=x.status=="free"?["green","متفرغ","احجز الآن"]:x.status=="busy"?["red","مشغول","احجز لنهار آخر"]:["grey","خارج الخدمة","خارج الخدمة"];
+return `<div class="card"><img src="${x.pic}"><div class="body">
+<div class="name">${x.name}</div>
+<div class="small">${x.trade}<br><span class="stars">★ ${x.stars}</span> - ${x.jobs} خدمة<br>${x.price}<br>
+<span class="dot ${st[0]}"></span> ${st[1]}</div>
+<button class="btn gold" style="width:100%" ${x.status=="off"?"disabled":""} onclick="book('${x.name}','${x.trade}')">${st[2]}</button>
+</div></div>`}).join(""):empty();
+
+let o=offers.filter(x=>match(x.name+" "+x.shop));
+offerGrid.innerHTML=o.length?o.map(x=>`
+<div class="card"><img src="${x.pic}"><div class="body">
+<span class="badge">${x.off}</span>
+<div class="name">${x.name}</div>
+<div class="small">${x.shop}<br>${x.days}</div>
+<span class="old">${x.old}</span> <span class="price">${x.price}</span>
+<a class="btn wa" style="display:block;margin-top:9px" href="https://wa.me/${WA}?text=${encodeURIComponent('سلام، حاب نطلب عرض '+x.name)}">اطلب في واتساب</a>
+</div></div>`).join(""):empty();
+}
+
+function show(id,btn){
+document.querySelectorAll("section").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+btn.classList.add("on");window.scrollTo(0,0);
+}
+
+function makeForm(el,title,fields){
+el.innerHTML=fields.map((f,i)=>f[1]=="area"
+?`<textarea id="f${i}" placeholder="${f[0]}"></textarea>`
+:`<input id="f${i}" placeholder="${f[0]}">`).join("")+
+`<button class="btn wa" onclick="sendForm('${title}',${fields.length})">إرسال في واتساب</button>`;
+}
+function sendForm(title,n){
+let lines=[title];
+for(let i=0;i<n;i++){
+let v=document.getElementById("f"+i).value.trim();
+if(!v){alert("عمّر كل الخانات");return}
+lines.push(v);
+}
+location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(lines.join("\n"));
+}
+function openForm(type){
+modal.style.display="block";
+if(type=="shop"){
+formTitle.textContent="تسجيل محل جديد";
+makeForm(modalForm,"طلب تسجيل محل جديد",[["اسم المحل"],["الصنف"],["البلدية"],["الحي"],["رقم الهاتف"],["رابط الموقع في الخريطة"]]);
+}else{
+formTitle.textContent="تسجيل كمهني";
+makeForm(modalForm,"طلب تسجيل مهني جديد",[["الاسم"],["المهنة"],["البلدية"],["الحي"],["رقم الهاتف"],["سنوات الخبرة"]]);
+}
+}
+function book(name,trade){
+modal.style.display="block";
+formTitle.textContent="حجز "+name+" - "+trade;
+makeForm(modalForm,"طلب حجز مهني: "+name+" - "+trade,
+[["اسم الزبون"],["رقم الهاتف"],["البلدية"],["الحي"],["الخدمة المطلوبة"],["اشرح المشكل","area"],["اليوم المفضل"]]);
+}
+makeForm(clientForm,"تسجيل زبون جديد",
+[["الاسم"],["اللقب"],["رقم الهاتف"],["البلدية"],["الحي"],["الشارع"]]);
+renderAll();
+</script>
+</body>
+</html>
