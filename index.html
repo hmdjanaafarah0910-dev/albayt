@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>البيت المعمور | ورقلة</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial}
+body{margin:0;background:#f3f3f3;color:#222;padding-bottom:75px}
+header{background:#2b2b2b;color:#fff;padding:14px;position:sticky;top:0;z-index:9}
+.logo{font-size:24px;font-weight:900;color:#f5c518}
+.logo small{display:block;font-size:12px;color:#ddd;font-weight:400}
+.search{width:100%;padding:12px;border:0;border-radius:12px;margin-top:10px;font-size:16px}
+.hero{background:linear-gradient(135deg,#3a3a3a,#111);color:#fff;padding:24px 16px;text-align:center}
+.hero h1{margin:0;color:#f5c518;font-size:28px}
+.btn{background:#f5c518;border:0;padding:12px 18px;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer}
+.btn.dark{background:#2b2b2b;color:#fff}
+.btn.gray{background:#e5e5e5}
+.wrap{padding:14px;max-width:1000px;margin:auto}
+.cats{display:flex;gap:8px;overflow:auto;padding:4px 0 10px}
+.cat{background:#fff;border:2px solid #ddd;padding:9px 14px;border-radius:30px;white-space:nowrap;cursor:pointer}
+.cat.on{background:#2b2b2b;color:#f5c518;border-color:#2b2b2b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px #0002}
+.card img{width:100%;height:120px;object-fit:cover;background:#ddd}
+.card .p{padding:10px}
+.price{color:#b8860b;font-weight:900;font-size:18px}
+.muted{color:#777;font-size:13px}
+h2{margin:20px 0 10px}
+nav{position:fixed;bottom:0;right:0;left:0;background:#2b2b2b;display:flex;z-index:9}
+nav button{flex:1;background:none;border:0;color:#fff;padding:10px 2px;font-size:13px}
+nav button.on{color:#f5c518;font-weight:900}
+.modal{display:none;position:fixed;inset:0;background:#000a;z-index:20;overflow:auto}
+.box{background:#fff;margin:25px 12px;padding:18px;border-radius:18px;max-width:520px}
+@media(min-width:600px){.box{margin:40px auto}}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+label{font-weight:700;font-size:14px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.hide{display:none}
+.badge{background:#f5c518;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:800}
+</style>
+</head>
+<body><header>
+<div class="logo">🏠 البيت المعمور<small>مواد البناء والديكور - ورقلة</small></div>
+<input class="search" id="q" placeholder="🔍 حوّس على منتج... مثال: سيراميك" oninput="render()">
+</header>
+
+<div class="hero">
+<h1>كلش لبناء دارك</h1>
+<p>أسعار واضحة • توصيل في ورقلة • الدفع عند الاستلام</p>
+<button class="btn" onclick="go('shop')">تصفح المنتجات</button>
+</div>
+
+<div class="wrap" id="shop">
+<div class="cats" id="cats"></div>
+<div class="grid" id="grid"></div>
+
+<h2>📍 المحل</h2>
+<div class="card"><div class="p">
+<b>البيت المعمور - ورقلة</b>
+<p class="muted">العنوان: سيدي خويلد، الشارع الرئيسي، ورقلة<br>الهاتف: 0662 41 69 75<br>السبت - الخميس: 8:00 - 18:00</p>
+<button class="btn dark" onclick="alert('بدّل رقم الهاتف في الكود برقمك الحقيقي')">📞 اتصل بينا</button>
+</div></div>
+</div>
+
+<div class="wrap hide" id="cartPage">
+<h2>🛒 سلة الشراء</h2>
+<div id="cartList"></div>
+<h3 id="total"></h3>
+<button class="btn" style="width:100%" onclick="openOrder()">أكّد الطلب</button>
+</div>
+
+<nav>
+<button class="on" id="nShop" onclick="go('shop')">🏠<br>الرئيسية</button>
+<button id="nCart" onclick="go('cart')">🛒<br>السلة (<span id="cc">0</span>)</button>
+<button onclick="openAdmin()">⚙️<br>الإدارة</button>
+</nav><div class="modal" id="orderM"><div class="box">
+<h2>📦 تأكيد الطلب</h2>
+<label>الاسم الكامل</label><input id="oName" placeholder="مثال: أحمد بن علي">
+<label>رقم الهاتف</label><input id="oPhone" type="tel" placeholder="0662 41 69 75">
+<label>البلدية / العنوان</label><input id="oAddr" placeholder="مثال: ورقلة وسط، حي...">
+<label>ملاحظة</label><textarea id="oNote" placeholder="اختياري"></textarea>
+<div class="row">
+<button class="btn" onclick="sendOrder()">إرسال الطلب</button>
+<button class="btn gray" onclick="closeM('orderM')">إلغاء</button>
+</div></div></div>
+
+<div class="modal" id="adminM"><div class="box">
+<h2>⚙️ إدارة المنتجات</h2>
+<div id="loginBox">
+<label>كلمة السر</label><input id="pass" type="password" placeholder="1234">
+<button class="btn" style="width:100%" onclick="login()">دخول</button>
+</div>
+<div id="adminBox" class="hide">
+<label>اسم المنتج</label><input id="pName" placeholder="مثال: سيراميك 60x60">
+<label>الثمن (دج)</label><input id="pPrice" type="number" placeholder="2500">
+<label>الصنف</label>
+<select id="pCat">
+<option>سيراميك</option><option>دهانات</option><option>سباكة</option>
+<option>كهرباء</option><option>أبواب ونوافذ</option><option>أدوات</option>
+</select>
+<label>رابط الصورة (اختياري)</label><input id="pImg" placeholder="https://...">
+<label>الوصف</label><textarea id="pDesc" placeholder="وصف قصير"></textarea>
+<button class="btn" style="width:100%" onclick="addProduct()">➕ زيد المنتج</button>
+<h3>منتجاتي</h3><div id="adminList"></div>
+</div>
+<br><button class="btn gray" style="width:100%" onclick="closeM('adminM')">سكر</button>
+</div></div><script>
+let def=[
+{id:1,name:"سيراميك أرضية 60x60",price:2800,cat:"سيراميك",desc:"للمتر المربع",img:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=500"},
+{id:2,name:"دهان أبيض 10 لتر",price:4500,cat:"دهانات",desc:"قابل للغسل",img:"https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=500"},
+{id:3,name:"خلاط مطبخ كروم",price:6500,cat:"سباكة",desc:"ضمان سنة",img:"https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=500"},
+{id:4,name:"باب خشب داخلي",price:18000,cat:"أبواب ونوافذ",desc:"مع الإطار",img:"https://images.unsplash.com/photo-1509644851169-2acc08aa25b5?w=500"}
+];
+let products=JSON.parse(localStorage.getItem("alb_products")||"null")||def;
+let cart=JSON.parse(localStorage.getItem("alb_cart")||"[]");
+let curCat="الكل";
+function save(){localStorage.setItem("alb_products",JSON.stringify(products));localStorage.setItem("alb_cart",JSON.stringify(cart))}
+function money(n){return n.toLocaleString()+" دج"}
+function renderCats(){
+let cats=["الكل",...new Set(products.map(p=>p.cat))];
+document.getElementById("cats").innerHTML=cats.map(c=>`<button class="cat ${c==curCat?'on':''}" onclick="curCat='${c}';render()">${c}</button>`).join("");
+}
+function render(){
+renderCats();
+let q=document.getElementById("q").value.trim();
+let list=products.filter(p=>(curCat=="الكل"||p.cat==curCat)&&p.name.includes(q));
+document.getElementById("grid").innerHTML=list.length?list.map(p=>`
+<div class="card"><img src="${p.img||'https://via.placeholder.com/400x250?text=Albayt'}">
+<div class="p"><span class="badge">${p.cat}</span><h3>${p.name}</h3>
+<p class="muted">${p.desc||""}</p><div class="price">${money(p.price)}</div>
+<button class="btn" style="width:100%;margin-top:8px" onclick="addCart(${p.id})">🛒 زيد للسلة</button>
+</div></div>`).join(""):"<p>ما لقينا حتى منتج</p>";
+renderCart();
+}
+function addCart(id){let f=cart.find(x=>x.id==id);f?f.qty++:cart.push({id,qty:1});save();renderCart();alert("تزاد للسلة ✅")}
+function renderCart(){
+document.getElementById("cc").textContent=cart.reduce((s,x)=>s+x.qty,0);
+let t=0;
+document.getElementById("cartList").innerHTML=cart.length?cart.map(x=>{
+let p=products.find(y=>y.id==x.id);if(!p)return"";t+=p.price*x.qty;
+return `<div class="card" style="margin-bottom:10px"><div class="p"><b>${p.name}</b><br>${money(p.price)} × ${x.qty} = <b>${money(p.price*x.qty)}</b>
+<div class="row" style="margin-top:8px"><button class="btn gray" onclick="chg(${x.id},1)">+</button>
+<button class="btn gray" onclick="chg(${x.id},-1)">-</button>
+<button class="btn dark" onclick="delCart(${x.id})">حذف</button></div></div></div>`}).join(""):"<p>السلة فارغة</p>";
+document.getElementById("total").textContent="المجموع: "+money(t);
+}
+function chg(id,d){let f=cart.find(x=>x.id==id);f.qty+=d;if(f.qty<1)cart=cart.filter(x=>x.id!=id);save();renderCart()}
+function delCart(id){cart=cart.filter(x=>x.id!=id);save();renderCart()}
+function go(p){
+document.getElementById("shop").classList.toggle("hide",p!="shop");
+document.querySelector(".hero").classList.toggle("hide",p!="shop");
+document.getElementById("cartPage").classList.toggle("hide",p!="cart");
+document.getElementById("nShop").classList.toggle("on",p=="shop");
+document.getElementById("nCart").classList.toggle("on",p=="cart");
+window.scrollTo(0,0);
+}
+function closeM(id){document.getElementById(id).style.display="none"}
+function openOrder(){if(!cart.length)return alert("السلة فارغة");document.getElementById("orderM").style.display="block"}
+function sendOrder(){
+let n=oName.value.trim(),ph=oPhone.value.trim(),a=oAddr.value.trim();
+if(!n||!ph||!a)return alert("عمّر الاسم والهاتف والعنوان");
+let lines=cart.map(x=>{let p=products.find(y=>y.id==x.id);return `- ${p.name} × ${x.qty}`}).join("\n");
+let msg=`طلب جديد - البيت المعمور\nالاسم: ${n}\nالهاتف: ${ph}\nالعنوان: ${a}\n${lines}\n${document.getElementById("total").textContent}\nملاحظة: ${oNote.value}`;
+//alert("✅ وصل طلبك!\n\n"+msg);
+  window.open("https://wa.me/213662416975?text="+encodeURIComponent(msg));
+cart=[];save();render();closeM("orderM");go("shop");
+}
+function openAdmin(){document.getElementById("adminM").style.display="block"}
+function login(){
+if(pass.value!="1234")return alert("كلمة السر غلاطة");
+loginBox.classList.add("hide");adminBox.classList.remove("hide");renderAdmin();
+}
+function renderAdmin(){
+adminList.innerHTML=products.map(p=>`<div class="row" style="align-items:center;margin:6px 0"><span>${p.name} - ${money(p.price)}</span><button class="btn dark" onclick="delProduct(${p.id})">حذف</button></div>`).join("");
+}
+function addProduct(){
+if(!pName.value.trim()||!pPrice.value)return alert("عمّر الاسم والثمن");
+products.unshift({id:Date.now(),name:pName.value.trim(),price:+pPrice.value,cat:pCat.value,img:pImg.value.trim(),desc:pDesc.value.trim()});
+save();render();renderAdmin();pName.value=pPrice.value=pImg.value=pDesc.value="";alert("تزاد المنتج ✅");
+}
+function delProduct(id){if(confirm("تحذف هذا المنتج؟")){products=products.filter(p=>p.id!=id);save();render();renderAdmin()}}
+render();
+</script>
+</body>
+</html>
